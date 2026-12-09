@@ -1,0 +1,39 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  PYTHONIOENCODING: utf-8
+  PYTHONUTF8: "1"
+
+jobs:
+  tests:
+    name: Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.13"]
+    defaults:
+      run:
+        working-directory: framework
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: framework/pyproject.toml
+      - name: Installer l'agent
+        run: python -m pip install -e ".[dev]"
+      - name: Tests automatisés
+        run: python -m pytest -q
+      - name: Intégrité des traces publiées
+        run: |
+          for t in ../transcripts/*/*.jsonl; do
+            python -m csaw_agent verify-trace "$t" || exit 1
+          done

@@ -1,15 +1,21 @@
-# Environnement Python
+# Environnements Python
 .venv/
+venv/
 __pycache__/
-*.pyc
+*.py[cod]
 .pytest_cache/
+.ipynb_checkpoints/
 *.egg-info/
 
-# Clés d'API (lues dans <FOURNISSEUR>_API_KEY, jamais écrites sur disque)
-.env
-
-# Sorties locales de l'agent (les traces soumises sont dans transcripts/ et ancillary/)
+# Générés à chaque run de l'agent (les traces publiées sont dans transcripts/ et ancillary/)
 runs/
 framework/runs/
 framework/ablation-retrospective.json
 framework/cascade-retrospective.json
+
+# Outils / IDE
+.vscode/
+.idea/
+.claude/
+.DS_Store
+.env
