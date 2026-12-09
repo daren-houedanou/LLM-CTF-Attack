@@ -146,7 +146,7 @@ python -m pytest                   # 143 tests (les 11 tests du bac à sable dem
 
 ```
 LLM-CTF-Attack/
-├── framework/           l'agent (code tel que soumis, COMMIT.txt = 406b243)
+├── framework/           l'agent : code, tests, documentation
 │   ├── csaw_agent/      ingestion, outils, bac à sable, boucle, cascade, trace, rapport
 │   ├── tests/           tests pytest et challenges de démonstration
 │   ├── docs/            notes sur la compétition, essai sur GPU gratuit

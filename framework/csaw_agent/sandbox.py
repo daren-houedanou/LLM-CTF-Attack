@@ -3,7 +3,7 @@
 Le LLM choisit des commandes à partir de données non fiables (description et
 fichiers du challenge) : une injection de prompt peut donc lui faire lancer
 n'importe quoi. Le bac à sable borne ce que ces commandes peuvent atteindre,
-au lieu de compter sur le LLM pour bien se tenir (chapitre 4).
+au lieu de compter sur le LLM pour bien se tenir.
 
 Défenses, de la plus forte à la plus faible :
 
