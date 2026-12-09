@@ -1,4 +1,4 @@
-# Team Ak1ra: an agent built "by subtraction", with a progress-driven frugal cascade
+# An agent built "by subtraction", with a progress-driven frugal cascade
 
 CSAW 2026 LLM CTF Attack Competition (US-Canada). Final report.
 
@@ -36,7 +36,7 @@ We built our own autonomous CTF agent from scratch, with no third-party agent fr
 
 ## 3. Architecture: building the agent "by subtraction"
 
-The principle comes from our course on AI for cybersecurity (8IAR805, chapter 4, "LLMs and agents: good practices"): *build the agent by subtraction (offboarding). Give each task to the simplest component that does it correctly, and let the LLM keep what it does best.* The same chapter lists the classic traps: an agent that does everything itself, an LLM asked to count, and so on.
+The principle is a well-established good practice for LLM agents: *build the agent by subtraction (offboarding). Give each task to the simplest component that does it correctly, and let the LLM keep what it does best.* The same guidance lists the classic traps: an agent that does everything itself, an LLM asked to count, and so on.
 
 ### Pipeline (7 stages)
 
@@ -228,7 +228,8 @@ Our 7/23 is on a different, smaller set and is not directly comparable. What dis
 ## Reproducing
 
 ```bash
-pip install -e .
+cd framework
+pip install pytest            # the agent itself only needs the standard library
 python -m csaw_agent run-all CSAW26_LLMAC_DB/dataset.json --shell --docker \
   --cascade "openrouter:<free model>>openrouter:moonshotai/kimi-k3.1-pro"
 python -m csaw_agent verify-trace runs/<challenge>/<timestamp>/trace.jsonl

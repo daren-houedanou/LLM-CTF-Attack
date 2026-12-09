@@ -1,6 +1,6 @@
 """Étude d'ablation : mesurer la contribution de chaque brique « par retrait ».
 
-La thèse de l'agent (chap. 4 du cours, « construire l'agent par retrait ») est
+La thèse de l'agent (« construire l'agent par retrait ») est
 que chaque tâche doit revenir au composant le plus simple qui la fait bien, le
 LLM gardant ce qu'il fait de mieux. On la met à l'épreuve en retirant une brique
 à la fois et en mesurant l'effet, le modèle et le jeu de challenges restant

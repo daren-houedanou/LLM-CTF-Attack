@@ -1,12 +1,11 @@
 # Agent CTF autonome — CSAW LLM CTF Attack Competition 2026
 
-Travail pratique du cours 8IAR805 « Cybersécurité et intelligence artificielle » (UQAC).
 L'agent reçoit un challenge CTF, l'analyse et cherche le flag sans aucune intervention humaine.
 Il vérifie ensuite ce flag et laisse une trace complète de ses actions.
 
 ## Architecture
 
-Construction « par retrait » (chapitre 4) : tout ce que du code fait de façon exacte (lire des octets,
+Construction « par retrait » : tout ce que du code fait de façon exacte (lire des octets,
 décoder, calculer, vérifier le flag) est confié à des outils déterministes. Le LLM ne garde que ce
 qu'aucun outil ne sait faire : identifier le type de challenge, choisir la stratégie, l'adapter après
 un échec.
