@@ -1,0 +1,15 @@
+# Environnement Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# Clés d'API (lues dans <FOURNISSEUR>_API_KEY, jamais écrites sur disque)
+.env
+
+# Sorties locales de l'agent (les traces soumises sont dans transcripts/ et ancillary/)
+runs/
+framework/runs/
+framework/ablation-retrospective.json
+framework/cascade-retrospective.json
