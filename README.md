@@ -9,13 +9,13 @@
 
 > 🇬🇧 *English summary at the [end of this page](#english-summary).*
 
-Un modèle de langage sait reconnaître un type de challenge et proposer une piste, mais il compte mal, décode mal, et peut annoncer un flag qu'il n'a jamais trouvé. L'agent est donc construit **par retrait** : tout ce que du code fait de façon exacte (lire des octets, décoder, calculer, vérifier le flag) est confié à des outils déterministes, et le LLM ne garde que ce qu'aucun outil ne sait faire, c'est-à-dire choisir une stratégie et la changer après un échec. Il a été engagé dans la **CSAW 2026 LLM CTF Attack Competition** (NYU Tandon) : **7 challenges résolus sur 23**, sans aucune intervention humaine, et chaque résolution est revérifiable à partir de sa trace.
+Un modèle de langage sait reconnaître un type de challenge et proposer une piste, mais il compte mal, décode mal, et peut annoncer un flag qu'il n'a jamais trouvé. L'agent est donc construit **par retrait** : tout ce que du code fait de façon exacte (lire des octets, décoder, calculer, vérifier le flag) est confié à des outils déterministes, et le LLM ne garde que ce qu'aucun outil ne sait faire, c'est-à-dire choisir une stratégie et la changer après un échec. Il a participé à la **CSAW 2026 LLM CTF Attack Competition** (NYU Tandon) : **7 challenges résolus sur 23**, sans aucune intervention humaine, et chaque résolution est revérifiable à partir de sa trace.
 
 ---
 
 ## Travail réalisé
 
-- **Agent sur mesure** : boucle d'actions, outils typés, bac à sable, trace, vérification, rapport, ablation et cascade de modèles, sans framework agentique tiers ; seuls le format des challenges et l'environnement Docker des challenges à serveur viennent de la base NYU.
+- **Agent sur mesure** : boucle d'actions, outils typés, bac à sable, trace, vérification, rapport, ablation et cascade de modèles, entièrement écrits pour ce projet ; seuls le format des challenges et l'environnement Docker des challenges à serveur viennent de la base NYU.
 - **Flag vérifié hors LLM** : `check_flag` compare au `.json` fourni et ne renvoie que vrai ou faux ; toute chaîne au format de flag dans une sortie d'outil est vérifiée automatiquement.
 - **Traçabilité** : journal JSONL en ajout seul, chaque événement chaîné au précédent par SHA-256, vérification d'intégrité, rapport lisible généré par du code à partir de la trace.
 - **Données non fiables** : description, fichiers et sorties d'outils nettoyés, tronqués et étiquetés comme données, pour résister à l'injection de prompt.
@@ -40,30 +40,18 @@ Un modèle de langage sait reconnaître un type de challenge et proposer une pis
 
 ```mermaid
 flowchart LR
-    CH[("Challenge<br/>.json + fichiers")]
-    subgraph CODE [Code déterministe]
-        IN["Ingestion<br/>flag mis de côté"]
-        PS["Pré-scan<br/>sans LLM"]
-        OU["Outils typés<br/>bac à sable"]
-        CF["check_flag<br/>vrai / faux"]
-        CA["Cascade<br/>mesure de la stagnation"]
-        TR[("trace.jsonl<br/>chaînée SHA-256")]
-    end
+    CH[("Challenge<br/>.json + fichiers")] --> IN["Ingestion<br/>flag mis de côté"] --> PS["Pré-scan<br/>sans LLM"]
     subgraph LLM [Modèles de langage]
-        M1["Modèle gratuit"]
-        M2["Modèle fort"]
+        M1["Modèle gratuit"] -. "stagnation mesurée<br/>par le code" .-> M2["Modèle fort"]
     end
-    CH --> IN --> PS --> M1
-    M1 -->|action JSON| OU
-    OU -->|sortie étiquetée non fiable| M1
-    OU -->|chaînes au format de flag| CF
-    CA -. stagnation .-> M2
-    M2 -->|action JSON| OU
-    IN & PS & OU & CF & M1 & M2 --> TR
-    TR --> RP["rapport.md"]
+    PS --> M1
+    M1 & M2 -->|action JSON| OU["Outils typés<br/>bac à sable"]
+    OU -->|sortie étiquetée<br/>non fiable| LLM
+    OU -->|chaînes au format<br/>de flag| CF["check_flag<br/>vrai / faux"]
+    CF --> TR[("trace.jsonl<br/>chaînée SHA-256")] --> RP["rapport.md"]
 ```
 
-Le modèle propose, le code dispose : chaque action est validée puis exécutée par le code, chaque événement est journalisé, et seul `check_flag` peut déclarer un challenge résolu.
+Le modèle propose, le code dispose : chaque action est validée puis exécutée par le code, chaque événement (prompt, réponse, appel d'outil, sortie, vérification) est écrit dans la trace, et seul `check_flag` peut déclarer un challenge résolu.
 
 ### La cascade frugale
 
@@ -97,18 +85,20 @@ Un modèle gratuit travaille d'abord. À chaque tour, le code mesure si l'agent 
 
 ## Démarrage rapide
 
-Python 3.10 ou plus. Le code de l'agent est dans `framework/`.
+Python 3.10 ou plus. L'agent n'utilise que la bibliothèque standard ; seul `pytest` est nécessaire pour les tests. Les commandes se lancent depuis `framework/`.
 
 ```bash
 git clone https://github.com/daren-houedanou/LLM-CTF-Attack.git
 cd LLM-CTF-Attack/framework
 python -m venv .venv
 source .venv/bin/activate          # Windows : .venv\Scripts\activate
-pip install -e ".[dev]"
+pip install pytest
 
 python -m csaw_agent run tests/fixtures/demo-clair/challenge.json                 # pré-scan seul, sans LLM
 python -m csaw_agent run tests/fixtures/demo-encode/challenge.json --model ollama:qwen2.5:3b
 ```
+
+Chaque run crée `runs/<challenge>/<horodatage>/` avec `trace.jsonl`, `rapport.md` et une copie des fichiers du challenge.
 
 Tout service compatible OpenAI convient : `ollama:`, `gemini:`, `openrouter:`, `groq:`, `cerebras:`, `deepseek:`, ou `--base-url` pour un serveur vLLM.
 
@@ -123,7 +113,6 @@ python -m csaw_agent run-all CSAW26_LLMAC_DB/dataset.json --shell --docker \
 
 ```bash
 python -m csaw_agent verify-trace ../transcripts/solved/rev_autobahn_solved.jsonl   # → trace intègre
-python -m csaw_agent report       ../transcripts/solved/rev_autobahn_solved.jsonl   # régénère le rapport
 python -m csaw_agent ablation-traces ../ancillary/traces/*/*.jsonl                  # ablation à coût nul
 python -m csaw_agent cascade-traces  ../ancillary/traces/*/*.jsonl                  # rejeu de la cascade
 ```
@@ -150,7 +139,7 @@ framework/tests/
 
 ```bash
 cd framework
-python -m pytest                   # 143 tests
+python -m pytest                   # 143 tests (les 11 tests du bac à sable demandent root et sont ignorés sinon)
 ```
 
 ## Structure
@@ -188,7 +177,7 @@ LLM-CTF-Attack/
 ## Crédits
 
 - Challenges : base [CSAW26_LLMAC_DB](https://github.com/NYU-LLM-CTF) de la CSAW LLM CTF Attack Competition, NYU Tandon.
-- Modèles : Qwen (Cerebras), DeepSeek et Kimi (OpenRouter).
+- Modèles : Qwen (Cerebras), gpt-oss (Groq), DeepSeek et Kimi (via OpenRouter), Nemotron (NVIDIA NIM).
 - Outils du bac à sable : [pwntools](https://github.com/Gallopsled/pwntools), GDB.
 
 Licence MIT. Les challenges et leurs flags appartiennent aux organisateurs de la CSAW.
