@@ -99,8 +99,8 @@ Un modèle gratuit travaille d'abord. À chaque tour, le code mesure si l'agent 
 Python 3.10 ou plus. Le code de l'agent est dans `framework/`.
 
 ```bash
-git clone https://github.com/chris-lorys/llm-ctf-attack.git
-cd llm-ctf-attack/framework
+git clone https://github.com/daren-houedanou/LLM-CTF-Attack.git
+cd LLM-CTF-Attack/framework
 pip install -e ".[dev]"
 
 python -m csaw_agent run tests/fixtures/demo-clair/challenge.json                 # pré-scan seul, sans LLM
@@ -130,7 +130,7 @@ python -m pytest                   # 143 tests
 ## Structure
 
 ```
-llm-ctf-attack/
+LLM-CTF-Attack/
 ├── transcripts/         traces soumises : {catégorie}_{challenge}_{solved|unsolved}.jsonl et .md
 │   ├── solved/          7 challenges résolus
 │   └── failed/          15 challenges non résolus
